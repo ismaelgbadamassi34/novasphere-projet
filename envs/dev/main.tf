@@ -9,7 +9,7 @@ data "aws_ami" "al2023" {
 }
 
 module "web" {
-  source = "git::https://github.com/Adam-Gouard/terraform-aws-novasphere-web.git?ref=v0.1.0"
+  source = "git::https://github.com/adam-gouard/terraform-aws-novasphere-web.git?ref=v0.1.1"
 
   project               = "novasphere"
   environment           = var.environment

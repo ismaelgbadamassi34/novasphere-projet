@@ -190,6 +190,18 @@ Configuration du dépôt nécessaire :
 
 Le rôle OIDC lui-même se crée une seule fois, à la main, depuis le dossier `bootstrap/` (`terraform init && terraform apply`).
 
+## Extension : administration sans SSH
+
+Les instances n'ont ni port 22 ouvert ni paire de clés. Elles s'administrent par **SSM Run Command** :
+
+```bash
+bash scripts/admin-ssm.sh dev     # ou prod
+```
+
+Le script redémarre nginx sur toutes les instances de l'environnement, puis affiche pour chacune : le statut de la commande, l'état de nginx, le code HTTP de la page locale et la présence du fichier du secret (jamais sa valeur). Il demande la CLI AWS configurée sur le compte du projet, avec les droits `ssm:SendCommand` et `ssm:ListCommandInvocations`.
+
+Pour une session interactive sur une instance (diagnostic) : `aws ssm start-session --target <instance-id>`. Il faut pour cela le plugin Session Manager de la CLI AWS.
+
 ## 9. Détruire (à la fin de chaque session de travail)
 
 L'ALB et les instances sont facturés à l'heure : **rien ne doit tourner entre deux sessions**. Le code redéploie tout en quelques minutes.

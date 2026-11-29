@@ -23,6 +23,7 @@ Chaque item est porté par un membre et coché quand la pull request corresponda
 
 ## Mouhamed (référent AWS)
 
+- [ ] Lancer une fois `scripts/admin-ssm.sh dev` (démonstration de l'extension) et partager la sortie
 - [ ] Détruire l'infrastructure à la fin de chaque session de travail
 - [ ] Jour J : compte AWS prêt, CI fonctionnelle avant le passage
 
@@ -40,7 +41,8 @@ Chaque item est porté par un membre et coché quand la pull request corresponda
 
 ## Maurice (sécurité et documentation)
 
-- [ ] Compléter CADRAGE.md et ARCHITECTURE.md : extension choisie, suppléant
+- [x] Extension « Administration sans SSH » : `scripts/admin-ssm.sh` et documentation
+- [x] CADRAGE.md : équipe, classe, suppléant, extension
 - [ ] Vérifications finales : `terraform state pull` sans secret, logs de CI masqués, page « Secret chargé : oui » ; reporter dans SECURITE.md (section 7)
 
 ## Toute l'équipe

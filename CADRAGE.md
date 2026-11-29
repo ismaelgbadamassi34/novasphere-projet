@@ -22,9 +22,9 @@ Deux environnements : **dev**, déployé automatiquement au merge, et **prod**, 
 
 ## L'extension choisie (une seule)
 
-**[EXTENSION À COMPLÉTER]**
+**Administration sans SSH** : une opération d'administration scriptée par SSM Run Command (`scripts/admin-ssm.sh`), et aucune paire de clés dans le code.
 
-Ce qu'elle exige en plus du socle (ressources, coût horaire, temps estimé) : [À COMPLÉTER]
+Ce qu'elle exige en plus du socle : aucune ressource facturée en plus. L'agent SSM est préinstallé sur Amazon Linux 2023, le profil des instances a déjà `AmazonSSMManagedInstanceCore` et la sortie HTTPS 443 est ouverte. Coût horaire : nul. Temps estimé : une heure (script et documentation).
 
 ## Ce que l'équipe écarte, et pourquoi
 

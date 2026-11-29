@@ -77,9 +77,22 @@ Avec en plus `AmazonSSMManagedInstanceCore`. Avec une clé KMS dédiée (voir CK
 | Risque | Tout collaborateur peut les exfiltrer en modifiant un workflow dans sa branche | Le rôle ne fait confiance qu'à ce dépôt (condition sur le claim `sub`) |
 | Fonctionnement | La CI se présente avec les clés | GitHub signe un jeton OIDC ; AWS le vérifie (`sts:AssumeRoleWithWebIdentity`) et délivre des identifiants temporaires |
 
-Mise en place : fournisseur OIDC `token.actions.githubusercontent.com`, rôle CI dont la relation d'approbation exige `aud = sts.amazonaws.com` et `sub = repo:ismaelgbadamassi34/novasphere-projet:*`. Le workflow a `permissions: id-token: write, contents: read, pull-requests: write`, et n'utilise jamais `pull_request_target`.
+Mise en place (dossier `bootstrap/`, appliqué une fois à la main par le référent AWS) :
 
-> À COMPLÉTER quand le rôle sera créé : ARN du rôle, valeur exacte de la condition `sub`, permissions du rôle.
+- fournisseur OIDC `token.actions.githubusercontent.com`, audience `sts.amazonaws.com` ;
+- rôle `arn:aws:iam::725800966484:role/novasphere-ci`. Sa relation d'approbation exige `aud = sts.amazonaws.com` et `sub` qui commence par `repo:ismaelgbadamassi34/novasphere-projet:`. Seuls les workflows de ce dépôt peuvent l'endosser ;
+- permissions : `PowerUserAccess` (VPC, EC2, ELB, SSM, S3…) plus `iam:*` limité aux rôles et profils `novasphere-*`, pour que Terraform puisse gérer les rôles des instances ;
+- côté workflow : `permissions: id-token: write` (autorise GitHub à émettre le jeton), `contents: read`, `pull-requests: write` (commentaire du plan), puis l'action `aws-actions/configure-aws-credentials` avec `role-to-assume` et `aws-region: eu-west-3`. L'ARN est une **variable** du dépôt (`AWS_ROLE_ARN`), pas un secret.
+
+Le bootstrap est séparé des environnements : il a son propre state (`novasphere/bootstrap/terraform.tfstate`). Un `terraform destroy` d'un environnement ne supprime donc pas le rôle de la CI.
+
+Écarts connus et politique idéale :
+
+| Écart | Risque | Politique idéale |
+|---|---|---|
+| `sub = repo:...:*` : toutes les branches et toutes les PR peuvent endosser le rôle | Un collaborateur qui modifie un workflow dans sa branche obtient les droits d'apply | Deux rôles : un rôle **plan** en lecture seule pour les PR ; un rôle **apply** limité à `repo:...:ref:refs/heads/main` et `repo:...:environment:prod` |
+| `iam:*` sur `role/novasphere-*` couvre aussi `novasphere-ci` lui-même | Escalade de privilèges : un workflow pourrait attacher `AdministratorAccess` à son propre rôle | Restreindre la ressource à `role/novasphere-*-web` et `instance-profile/novasphere-*-web`, ou ajouter un `Deny` explicite sur `role/novasphere-ci` |
+| `PowerUserAccess` est large | La CI peut agir sur tous les services hors IAM | Politique listant uniquement les services utilisés (ec2, elasticloadbalancing, autoscaling, ssm, s3 sur le bucket de state) |
 
 ## 5. Réglages du dépôt
 

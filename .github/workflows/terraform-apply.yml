@@ -18,6 +18,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     env:
+      TF_VAR_environment: dev
       TF_VAR_app_secret: ${{ secrets.APP_SECRET_DEV }}
     defaults:
       run:
@@ -42,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: prod
     env:
+      TF_VAR_environment: prod
       TF_VAR_app_secret: ${{ secrets.APP_SECRET_PROD }}
     defaults:
       run:
@@ -68,6 +70,7 @@ jobs:
       matrix:
         env: [dev, prod]
     env:
+      TF_VAR_environment: ${{ matrix.env }}
       TF_VAR_app_secret: ${{ matrix.env == 'prod' && secrets.APP_SECRET_PROD || secrets.APP_SECRET_DEV }}
     defaults:
       run:

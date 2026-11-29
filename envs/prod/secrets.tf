@@ -9,3 +9,5 @@ resource "aws_ssm_parameter" "app_secret" {
   value_wo         = var.app_secret
   value_wo_version = var.app_secret_version
 }
+
+# relance CI

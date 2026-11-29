@@ -39,8 +39,8 @@ resource "aws_iam_role_policy" "ci_iam_projet" {
       Effect   = "Allow"
       Action   = "iam:*"
       Resource = [
-        "arn:aws:iam::725800966484:role/novasphere-*",
-        "arn:aws:iam::725800966484:instance-profile/novasphere-*"
+        "arn:aws:iam::725800966484:role/novasphere-*-web",
+        "arn:aws:iam::725800966484:instance-profile/novasphere-*-web"
       ]
     }]
   })

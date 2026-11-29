@@ -52,19 +52,6 @@ Pour valider, on choisit **Approve** (pas "Comment"). Un relecteur qui demande d
 - Le secret applicatif est fourni par les secrets GitHub `APP_SECRET_DEV` et `APP_SECRET_PROD`, via une variable `ephemeral`, et écrit dans SSM en `value_wo`.
 - **Une fusion lance un apply** : on fusionne une PR à la fois et on attend la fin du run (les runs sont mis en file).
 
-## Module versionné
-
-- Le module est appelé par tag. **Un tag publié ne se modifie jamais** : toute correction donne un nouveau tag.
-- Un changement de tag impose de mettre à jour `dev` et `prod` ensemble, au même tag.
-- Une modification de documentation seule ne justifie pas de nouveau tag.
-
-## Avant le rendu
-
-- Plus de nouvelle fonctionnalité pendant les dernières 24 heures : corrections uniquement.
-- Un membre qui n'a pas écrit le README le suit de zéro.
-- Le tag `rendu-final` est posé sur `main` du dépôt projet, après la dernière fusion et avant la date de gel.
-- Les ressources AWS sont détruites en fin de session (l'ALB est facturé à l'heure) puis redéployées par la CI.
-
 ## En cas de blocage
 
-On colle le message d'erreur **complet** (jamais une capture tronquée, jamais d'adresse avec jeton) dans le groupe, avec le nom du job et de l'étape.
+On colle le message d'erreur **complet** dans le groupe, avec le nom du job et de l'étape.

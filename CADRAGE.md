@@ -4,12 +4,12 @@
 
 | Membre | Rôle | Compte GitHub |
 |---|---|---|
-| Mohammed | Référent AWS — compte AWS, state, environnements dev et prod | ismaelgbadamassi34 |
+| Mouhamed | Référent AWS — compte AWS, state, environnements dev et prod | ismaelgbadamassi34 |
 | Adam | Référent Git — CI/CD (GitHub Actions), réglages du dépôt | adam-gouard |
 | Julian | Module « pile web » et configuration des instances | JulianDC07 |
 | Maurice | Sécurité, secrets et documentation | TensPao |
 
-**Compte AWS de l'équipe** : compte du projet `725800966484`, région `eu-west-3`, porté par Mohammed. L'intervenant a autorisé ce compte à la place du Learner Lab.
+**Compte AWS de l'équipe** : compte du projet `725800966484`, région `eu-west-3`, porté par Mouhamed. L'intervenant a autorisé ce compte à la place du Learner Lab.
 **Suppléant** : [SUPPLÉANT] — si le référent manque, il crée son propre bucket de state, redéploie depuis le code dans son compte et remplace la configuration de la CI.
 
 **Dépôts publics** : projet [ismaelgbadamassi34/novasphere-projet](https://github.com/ismaelgbadamassi34/novasphere-projet) ; module [adam-gouard/terraform-aws-novasphere-web](https://github.com/adam-gouard/terraform-aws-novasphere-web). Collaborateurs : les membres et l'intervenant, personne d'autre (ils ont accès à la CI).

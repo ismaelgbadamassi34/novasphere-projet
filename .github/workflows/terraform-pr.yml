@@ -1,0 +1,67 @@
+name: terraform-pr
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+      - run: terraform fmt -check -recursive
+
+  plan:
+    needs: fmt
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, prod]
+    env:
+      TF_VAR_environment: ${{ matrix.env }}
+      TF_VAR_app_secret: ${{ matrix.env == 'prod' && secrets.APP_SECRET_PROD || secrets.APP_SECRET_DEV }}
+    defaults:
+      run:
+        working-directory: envs/${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-west-3
+      - run: terraform init -input=false
+      - run: terraform validate
+      - id: plan
+        continue-on-error: true
+        shell: bash
+        run: terraform plan -input=false -no-color 2>&1 | tee plan.txt
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let out = fs.readFileSync('envs/${{ matrix.env }}/plan.txt', 'utf8');
+            if (out.length > 60000) out = out.slice(-60000);
+            const status = '${{ steps.plan.outcome }}' === 'success' ? 'OK' : 'ECHEC';
+            const body = `### Plan Terraform : ${{ matrix.env }} (${status})\n\n\`\`\`\n${out}\n\`\`\``;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+      - if: steps.plan.outcome == 'failure'
+        run: exit 1

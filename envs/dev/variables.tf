@@ -13,3 +13,18 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+
+variable "app_secret" {
+  description = "Secret applicatif, fourni par TF_VAR_app_secret (secret GitHub en CI)"
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+  nullable    = false
+}
+
+variable "app_secret_version" {
+  description = "Version du secret : a incrementer pour reecrire la valeur"
+  type        = number
+  default     = 1
+}

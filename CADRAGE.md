@@ -1,6 +1,6 @@
 # CADRAGE.md — fiche de cadrage de l'équipe
 
-**Équipe** : [NOM DE L'ÉQUIPE] — **Classe** : [CLASSE]
+**Équipe** : 5 — **Classe** : 5SRCA
 
 | Membre | Rôle | Compte GitHub |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Maurice | Sécurité, secrets et documentation | TensPao |
 
 **Compte AWS de l'équipe** : compte du projet `725800966484`, région `eu-west-3`, porté par Mouhamed. L'intervenant a autorisé ce compte à la place du Learner Lab.
-**Suppléant** : [SUPPLÉANT] — si le référent manque, il crée son propre bucket de state, redéploie depuis le code dans son compte et remplace la configuration de la CI.
+**Suppléant** : Adam — si le référent manque, il crée son propre bucket de state (`scripts/creer-backend.sh`), redéploie depuis le code dans son compte AWS (rôle OIDC via `bootstrap/`) et remplace la variable `AWS_ROLE_ARN` et les secrets du dépôt.
 
 **Dépôts publics** : projet [ismaelgbadamassi34/novasphere-projet](https://github.com/ismaelgbadamassi34/novasphere-projet) ; module [adam-gouard/terraform-aws-novasphere-web](https://github.com/adam-gouard/terraform-aws-novasphere-web). Collaborateurs : les membres et l'intervenant, personne d'autre (ils ont accès à la CI).
 
@@ -22,9 +22,9 @@ Deux environnements : **dev**, déployé automatiquement au merge, et **prod**, 
 
 ## L'extension choisie (une seule)
 
-**[EXTENSION À COMPLÉTER]**
+**Administration sans SSH** : une opération d'administration scriptée par SSM Run Command (`scripts/admin-ssm.sh`), et aucune paire de clés dans le code.
 
-Ce qu'elle exige en plus du socle (ressources, coût horaire, temps estimé) : [À COMPLÉTER]
+Ce qu'elle exige en plus du socle : aucune ressource facturée en plus. L'agent SSM est préinstallé sur Amazon Linux 2023, le profil des instances a déjà `AmazonSSMManagedInstanceCore` et la sortie HTTPS 443 est ouverte. Coût horaire : nul. Temps estimé : une heure (script et documentation).
 
 ## Ce que l'équipe écarte, et pourquoi
 

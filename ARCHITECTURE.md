@@ -53,7 +53,13 @@ Deux environnements identiques (**dev** et **prod**), chacun avec son propre VPC
 
 ## Extension choisie
 
-**[EXTENSION À COMPLÉTER]** : ce qu'elle apporte, comment elle est mise en œuvre et comment on la démontre.
+**Administration sans SSH.**
+
+- **Ce qu'elle apporte** : on administre les instances sans port 22, sans paire de clés et sans bastion. L'accès passe par IAM (qui a le droit `ssm:SendCommand`) et chaque commande est tracée dans SSM (historique des commandes).
+- **Mise en œuvre** : `scripts/admin-ssm.sh dev|prod` envoie le document AWS `AWS-RunShellScript` à toutes les instances portant le tag `Name = novasphere-<env>-web`. Il redémarre nginx, vérifie que le service est actif et que la page répond en local, et contrôle avec `stat` que le fichier du secret est présent (droits, propriétaire), **sans jamais lire sa valeur**. Le script attend la fin de l'exécution et affiche le résultat instance par instance.
+- **Prérequis déjà en place dans le socle** : agent SSM préinstallé sur Amazon Linux 2023, politique `AmazonSSMManagedInstanceCore` sur le rôle des instances, sortie 443 vers les points de terminaison SSM. Aucune ressource `aws_key_pair` ni `key_name` dans le code.
+- **Démonstration** : lancer `scripts/admin-ssm.sh dev`. Chaque instance affiche `Success`, `nginx : active`, `page locale : HTTP 200` et `secret present : /etc/novasphere/secret (droits 600, proprietaire root)`.
+- **Alternative écartée** : SSH avec une paire de clés et le port 22 ouvert. C'est une clé à stocker et à faire tourner, et une surface d'attaque exposée à Internet.
 
 ## Ce qui est hors périmètre
 

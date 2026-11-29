@@ -77,9 +77,26 @@ Avec en plus `AmazonSSMManagedInstanceCore`. Avec une clé KMS dédiée (voir CK
 | Risque | Tout collaborateur peut les exfiltrer en modifiant un workflow dans sa branche | Le rôle ne fait confiance qu'à ce dépôt (condition sur le claim `sub`) |
 | Fonctionnement | La CI se présente avec les clés | GitHub signe un jeton OIDC ; AWS le vérifie (`sts:AssumeRoleWithWebIdentity`) et délivre des identifiants temporaires |
 
-Mise en place : fournisseur OIDC `token.actions.githubusercontent.com`, rôle CI dont la relation d'approbation exige `aud = sts.amazonaws.com` et `sub = repo:ismaelgbadamassi34/novasphere-projet:*`. Le workflow a `permissions: id-token: write, contents: read, pull-requests: write`, et n'utilise jamais `pull_request_target`.
+Mise en place (dossier `bootstrap/`, appliqué une fois à la main par le référent AWS) :
 
-> À COMPLÉTER quand le rôle sera créé : ARN du rôle, valeur exacte de la condition `sub`, permissions du rôle.
+- fournisseur OIDC `token.actions.githubusercontent.com`, audience `sts.amazonaws.com` ;
+- rôle `arn:aws:iam::725800966484:role/novasphere-ci`. Sa relation d'approbation exige `aud = sts.amazonaws.com` et `sub` correspondant à `repo:ismaelgbadamassi34@108336782/novasphere-projet@1473271646:*`. Seuls les workflows de ce dépôt peuvent l'endosser ;
+- permissions : `PowerUserAccess` (VPC, EC2, ELB, SSM, S3…) plus `iam:*` limité aux rôles et profils `novasphere-*-web`, c'est-à-dire les seuls rôles que Terraform gère dans `envs/` (les rôles des instances). Le rôle `novasphere-ci` est exclu : la CI ne peut pas modifier ses propres droits ;
+- côté workflow : `permissions: id-token: write` (autorise GitHub à émettre le jeton), `contents: read`, `pull-requests: write` (commentaire du plan), puis l'action `aws-actions/configure-aws-credentials` avec `role-to-assume` et `aws-region: eu-west-3`. L'ARN est une **variable** du dépôt (`AWS_ROLE_ARN`), pas un secret.
+
+**Format du `sub` : immuable.** Les dépôts GitHub créés après le 15 juillet 2026 (le nôtre date du 26 novembre 2026) reçoivent un `sub` au format immuable `repo:<owner>@<owner_id>/<repo>@<repo_id>:...`. Il contient les identifiants numériques du compte (`108336782`) et du dépôt (`1473271646`), et pas seulement leurs noms. Si un nom de compte ou de dépôt est libéré puis réutilisé par quelqu'un d'autre, ses workflows auront un autre identifiant et ne pourront pas endosser notre rôle. Les IDs se vérifient sur `https://api.github.com/repos/ismaelgbadamassi34/novasphere-projet` (champs `id` et `owner.id`). Source : [documentation GitHub OIDC](https://docs.github.com/en/actions/reference/security/oidc).
+
+Incident rencontré : avec l'ancien format (`repo:ismaelgbadamassi34/novasphere-projet:*`), les jobs échouaient sur `configure-aws-credentials` avec `Not authorized to perform sts:AssumeRoleWithWebIdentity`, car le `sub` présenté par GitHub ne correspondait pas à la condition. Corrigé en passant au format immuable, puis `terraform apply` dans `bootstrap/`.
+
+Le bootstrap est séparé des environnements : il a son propre state (`novasphere/bootstrap/terraform.tfstate`). Un `terraform destroy` d'un environnement ne supprime donc pas le rôle de la CI.
+
+Écarts connus et politique idéale :
+
+| Écart | Risque | Politique idéale |
+|---|---|---|
+| `sub = repo:...@1473271646:*` : toutes les branches et toutes les PR du dépôt peuvent endosser le rôle | Un collaborateur qui modifie un workflow dans sa branche obtient les droits d'apply | Deux rôles : un rôle **plan** en lecture seule pour les PR ; un rôle **apply** limité à `...:ref:refs/heads/main` et `...:environment:prod` |
+| ~~`iam:*` sur `role/novasphere-*` couvrait aussi `novasphere-ci`~~ **Corrigé** | Escalade de privilèges : un workflow aurait pu attacher `AdministratorAccess` à son propre rôle | Fait : ressource restreinte à `role/novasphere-*-web` et `instance-profile/novasphere-*-web` (relevé en relecture de la PR #4) |
+| `PowerUserAccess` est large | La CI peut agir sur tous les services hors IAM | Politique listant uniquement les services utilisés (ec2, elasticloadbalancing, autoscaling, ssm, s3 sur le bucket de state) |
 
 ## 5. Réglages du dépôt
 

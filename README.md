@@ -159,16 +159,36 @@ Ouvrez ensuite la pull request sur GitHub : la CI y poste le plan en commentaire
 
 ## 8. Chaîne de livraison (CI/CD)
 
-| Moment | Ce que fait GitHub Actions |
-|---|---|
-| Pull request | `terraform fmt -check`, `validate`, `plan`, puis le plan est posté en commentaire de la PR |
-| Merge sur `main` | `apply` de dev à partir du fichier de plan |
-| Après le merge | `apply` de prod, **en attente d'approbation** (environnement GitHub `prod` protégé) |
-| À la demande | Job de détection de dérive (`plan -detailed-exitcode`) |
+Deux workflows GitHub Actions, dans `.github/workflows/` :
 
-La CI s'authentifie à AWS par **OIDC** : aucune clé AWS n'est stockée dans GitHub (détails dans [SECURITE.md](SECURITE.md)). Le secret applicatif vient des secrets du dépôt `APP_SECRET_DEV` et `APP_SECRET_PROD`, transmis à Terraform par `TF_VAR_app_secret`.
+| Workflow | Déclencheur | Ce qu'il fait |
+|---|---|---|
+| `terraform-pr.yml` | Pull request vers `main` | Job `fmt` : `terraform fmt -check -recursive`. Puis jobs `plan (dev)` et `plan (prod)` : `init`, `validate`, `plan`, et le plan est **posté en commentaire de la PR** |
+| `terraform-apply.yml` | Push sur `main` (c'est-à-dire un merge) | Job `apply-dev` : `plan -out=tfplan` puis `apply tfplan` (apply à partir du fichier de plan). Puis job `apply-prod`, **en attente d'approbation** (environnement GitHub `prod` protégé) |
+| `terraform-apply.yml` | Lancement manuel | Job `drift` sur dev et prod : `plan -detailed-exitcode`. Code 0 = aucune dérive, code 2 = dérive détectée (le job échoue et l'affiche) |
 
-> À COMPLÉTER quand les workflows seront fusionnés : noms des workflows, comment lancer le job de dérive (onglet Actions → Run workflow), comment approuver la prod.
+Le cycle complet d'un changement :
+
+1. Ouvrir une PR. Les checks `fmt`, `plan (dev)` et `plan (prod)` tournent, et deux commentaires « Plan Terraform : dev / prod » apparaissent dans la PR.
+2. Un autre membre relit le code **et le plan**, puis approuve. Le merge est bloqué sans approbation : la protection de `main` (ruleset `protect-main`) s'applique aussi aux administrateurs.
+3. Merge. Onglet **Actions** → run `terraform-apply` : `apply-dev` s'exécute.
+4. `apply-prod` attend. Un relecteur de l'environnement `prod` ouvre le run, clique sur **Review deployments**, coche `prod`, puis **Approve and deploy**.
+5. Vérifier les deux sites (section 5).
+
+Lancer la détection de dérive : onglet **Actions** → workflow **terraform-apply** → **Run workflow** (branche `main`).
+
+Authentification à AWS : **OIDC**. Aucune clé AWS n'est stockée dans GitHub : le workflow demande un jeton (`permissions: id-token: write`) et l'action `aws-actions/configure-aws-credentials` endosse le rôle dont l'ARN est dans la variable du dépôt `AWS_ROLE_ARN` (détails dans [SECURITE.md](SECURITE.md)).
+
+Configuration du dépôt nécessaire :
+
+| Type | Nom | Contenu |
+|---|---|---|
+| Variable | `AWS_ROLE_ARN` | ARN du rôle CI (`arn:aws:iam::725800966484:role/novasphere-ci`), pas un secret |
+| Secret | `APP_SECRET_DEV` | Valeur du secret applicatif de dev, transmise par `TF_VAR_app_secret` |
+| Secret | `APP_SECRET_PROD` | Valeur du secret applicatif de prod |
+| Environnement | `prod` | Relecteurs requis : les autres membres de l'équipe |
+
+Le rôle OIDC lui-même se crée une seule fois, à la main, depuis le dossier `bootstrap/` (`terraform init && terraform apply`).
 
 ## 9. Détruire (à la fin de chaque session de travail)
 

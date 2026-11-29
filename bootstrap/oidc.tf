@@ -17,7 +17,7 @@ resource "aws_iam_role" "ci" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
         StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:ismaelgbadamassi34/novasphere-projet:*"
+          "token.actions.githubusercontent.com:sub" = "repo:ismaelgbadamassi34@108336782/novasphere-projet@1473271646:*"
         }
       }
     }]

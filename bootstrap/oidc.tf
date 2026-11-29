@@ -36,8 +36,8 @@ resource "aws_iam_role_policy" "ci_iam_projet" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect   = "Allow"
-      Action   = "iam:*"
+      Effect = "Allow"
+      Action = "iam:*"
       Resource = [
         "arn:aws:iam::725800966484:role/novasphere-*-web",
         "arn:aws:iam::725800966484:instance-profile/novasphere-*-web"

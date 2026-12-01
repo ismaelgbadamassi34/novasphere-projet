@@ -223,3 +223,4 @@ Le bucket de state n'est **pas** détruit : il garde l'historique des states.
 | `No value for required variable "app_secret"` | `TF_VAR_app_secret` non défini | Voir la section 4 |
 | Page « 502 Bad Gateway » | Instances pas encore prêtes | Attendre 2 à 3 minutes, vérifier l'état des cibles dans le target group |
 | « Secret chargé : non » | Le paramètre SSM n'existe pas ou le rôle ne peut pas le lire | Vérifier le chemin `/novasphere/<env>/app-secret` et `iam.tf` |
+
